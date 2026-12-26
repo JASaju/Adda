@@ -21,7 +21,7 @@ class HeaderImage extends Model
         $position = (int) static::slides($userId, $spaceId)->max('position');
         foreach ($files as $file) {
             static::create(['user_id' => $userId, 'space_id' => $spaceId, 'position' => ++$position,
-                'path' => $file->store('headers', 'local')]);
+                'path' => \App\Support\Media::store($file, 'headers')]);
         }
     }
 }

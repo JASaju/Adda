@@ -1,7 +1,9 @@
 <?php
 namespace App\Support;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 
 /** Uploaded files and shared links. */
 class Media
@@ -10,6 +12,23 @@ class Media
         'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp',
         'pdf' => 'application/pdf', 'mp4' => 'video/mp4', 'm4v' => 'video/mp4', 'webm' => 'video/webm',
     ];
+
+    /**
+     * Save an upload and return its path.
+     * Laravel's $file->store() opens getRealPath(), which some Windows setups return empty
+     * ("Path cannot be empty"). getPathname() is the temporary file PHP actually wrote.
+     */
+    public static function store(UploadedFile $file, string $folder): string
+    {
+        $path = $folder.'/'.$file->hashName();
+        $stream = @fopen($file->getPathname(), 'rb');
+        $saved = $stream && Storage::disk('local')->put($path, $stream);
+        if (is_resource($stream)) fclose($stream);
+        if (! $saved) {
+            throw ValidationException::withMessages(['file' => 'The file could not be saved on the server. Check that the upload folder is writable.']);
+        }
+        return $path;
+    }
 
     public static function isVideo(?string $path): bool
     {

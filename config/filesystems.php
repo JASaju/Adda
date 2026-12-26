@@ -32,7 +32,8 @@ return [
 
         'local' => [
             'driver' => 'local',
-            'root' => storage_path('app/private'),
+            // Set MEDIA_ROOT to a persistent volume on hosts with a temporary filesystem.
+            'root' => env('MEDIA_ROOT') ?: storage_path('app/private'),
             'serve' => true,
             'throw' => false,
             'report' => false,

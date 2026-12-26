@@ -48,7 +48,7 @@ class HeaderController
         $d = $r->validate(['caption' => 'nullable|string|max:120', 'image' => 'nullable|'.self::RULE]);
         $old = $header->path;
         $header->caption = $d['caption'] ?? null;
-        if ($file = $r->file('image')) $header->path = $file->store('headers', 'local');
+        if ($file = $r->file('image')) $header->path = Media::store($file, 'headers');
         $header->save();
         if ($old !== $header->path) Storage::disk('local')->delete($old);
         return back()->with('status', 'Header picture updated.');

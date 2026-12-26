@@ -32,7 +32,7 @@ class ProfileController
         $user = $r->user();
         $old = $user->avatar;
         unset($d['avatar'], $d['remove_avatar']);
-        if ($file = $r->file('avatar')) $d['avatar'] = $file->store('avatars', 'local');
+        if ($file = $r->file('avatar')) $d['avatar'] = \App\Support\Media::store($file, 'avatars');
         elseif ($r->boolean('remove_avatar')) $d['avatar'] = null;
 
         $user->update($d);

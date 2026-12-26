@@ -46,7 +46,8 @@ class SocialController
             abort_unless($ok && $d['kind'] === 'post', 403);
         }
         unset($d['video']);
-        $d['image'] = $r->file($d['kind'] === 'reel' ? 'video' : 'image')?->store('posts','local');
+        $upload = $r->file($d['kind'] === 'reel' ? 'video' : 'image');
+        $d['image'] = $upload ? Media::store($upload, 'posts') : null;
         $post = Post::create($d + ['user_id' => $r->user()->id]);
         // Tell friends about new timeline posts (not stories, and not group or page posts).
         if (empty($d['space_id']) && $post->kind !== 'story') {
@@ -118,7 +119,7 @@ class SocialController
         if ($post->kind === 'listing') $changes['price'] = $d['price'];
 
         $old = $post->image;
-        if ($file = $r->file($reel ? 'video' : 'image')) $changes['image'] = $file->store('posts', 'local');
+        if ($file = $r->file($reel ? 'video' : 'image')) $changes['image'] = Media::store($file, 'posts');
         elseif (! $reel && $r->boolean('remove_image')) $changes['image'] = null;
 
         $post->update($changes);
