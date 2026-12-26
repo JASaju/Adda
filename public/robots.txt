@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /login
+Disallow: /u/
+Disallow: /chat/
+Disallow: /posts/
