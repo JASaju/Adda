@@ -1,0 +1,11 @@
+kind: wasmer.io/App.v0
+owner: your-username
+name: addabd
+package: .
+
+env:
+  MEDIA_ROOT: /data/media
+
+volumes:
+  - name: uploads
+    mount: /data
