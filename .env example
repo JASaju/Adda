@@ -1,6 +1,6 @@
 APP_NAME=Adda
 APP_ENV=production
-APP_KEY=base64:lry6a9AFE9mAODtHzoPBcTU9h8zKfjZ5fP3k0/lpnA8=
+APP_KEY=
 APP_DEBUG=true
 APP_URL=https://addabd.wasmer.app/
 APP_LOCALE=bn
