@@ -44,7 +44,6 @@ class ProfileController
     /** Photos sit in private storage, so only signed-in members can load them. */
     public function avatar(User $user)
     {
-        abort_unless($user->avatar && Storage::disk('local')->exists($user->avatar), 404);
-        return response()->file(Storage::disk('local')->path($user->avatar));
+        return \App\Support\Media::send($user->avatar);
     }
 }

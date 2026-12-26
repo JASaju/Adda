@@ -1,5 +1,14 @@
 User-agent: *
-Allow: /login
+Disallow: /feed
 Disallow: /u/
-Disallow: /chat/
+Disallow: /p/
 Disallow: /posts/
+Disallow: /chat/
+Disallow: /notes
+Disallow: /friends
+Disallow: /spaces
+Disallow: /security
+Disallow: /profile
+Disallow: /headers
+Disallow: /admin
+Sitemap: https://addabd.wasmer.app/sitemap.xml

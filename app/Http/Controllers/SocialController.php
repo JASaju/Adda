@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
-use App\Models\{Message, Note, Post, User};
+use App\Models\{HeaderImage, Message, Note, Post, User};
+use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{DB, Storage};
 
@@ -23,6 +24,7 @@ class SocialController
             'user' => $user,
             'friendship' => $r->user()->friendshipStatus($user),
             'friendCount' => count($user->friendIds()),
+            'slides' => HeaderImage::slides($user->id),
             'posts' => Post::visibleTo($r->user())->where('user_id',$user->id)->where('kind','post')->forCards($r->user())->latest()->paginate(15),
         ]);
     }
@@ -33,9 +35,9 @@ class SocialController
             'kind' => 'required|in:post,story,reel,listing',
             'space_id' => 'nullable|integer|exists:spaces,id',
             'price' => 'required_if:kind,listing|nullable|numeric|min:0|max:999999999',
-            'video' => 'required_if:kind,reel|nullable|mimetypes:video/mp4,video/webm|max:51200',
+            'video' => 'required_if:kind,reel|nullable|mimetypes:video/mp4,video/webm,video/x-m4v|max:51200',
             'visibility' => 'required|in:public,friends',
-            'image' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:4096',
+            'image' => $this->attachmentRules($r, in_array($r->input('kind'), ['post', 'story'], true)),
         ]);
         if ($id = $d['space_id'] ?? null) {
             $s = DB::table('spaces')->find($id);
@@ -53,6 +55,16 @@ class SocialController
         }
         return back()->with('status', 'Published.');
     }
+    /** Photos and PDFs up to 4 MB; posts and stories may also carry a video up to 50 MB. */
+    private function attachmentRules(Request $r, bool $videoAllowed): array
+    {
+        $types = 'image/jpeg,image/png,image/webp,application/pdf'.($videoAllowed ? ',video/mp4,video/webm,video/x-m4v' : '');
+        return ['nullable', 'file', 'mimetypes:'.$types, 'max:51200', function ($attribute, $file, $fail) {
+            if (! str_starts_with((string) $file->getMimeType(), 'video/') && $file->getSize() > 4096 * 1024) {
+                $fail('Photos and PDFs can be up to 4 MB.');
+            }
+        }];
+    }
     private function visible(Request $r, Post $post): Post
     {
         return Post::visibleTo($r->user())->findOrFail($post->id);
@@ -60,9 +72,10 @@ class SocialController
     public function image(Request $r, Post $post)
     {
         $p = $this->visible($r, $post);
-        abort_unless($p->image, 404);
-        $path = Storage::disk('local')->path($p->image);
-        return str_ends_with($p->image, '.pdf') ? response()->download($path, 'post-'.$p->id.'.pdf') : response()->file($path);
+        if (str_ends_with((string) $p->image, '.pdf') && Media::exists($p->image)) {
+            return response()->download(Storage::disk('local')->path($p->image), 'post-'.$p->id.'.pdf');
+        }
+        return Media::send($p->image);
     }
     public function like(Request $r, Post $post)
     {
@@ -96,8 +109,8 @@ class SocialController
             'body' => 'required|string|max:5000',
             'visibility' => ($post->space_id ? 'nullable' : 'required').'|in:public,friends',
             'price' => ($post->kind === 'listing' ? 'required' : 'nullable').'|numeric|min:0|max:999999999',
-            'image' => 'nullable|file|mimes:jpg,jpeg,png,webp,pdf|max:4096',
-            'video' => 'nullable|mimetypes:video/mp4,video/webm|max:51200',
+            'image' => $this->attachmentRules($r, in_array($post->kind, ['post', 'story'], true)),
+            'video' => 'nullable|mimetypes:video/mp4,video/webm,video/x-m4v|max:51200',
             'remove_image' => 'nullable|boolean',
         ]);
         $changes = ['body' => $d['body']];
