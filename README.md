@@ -1,4 +1,10 @@
 # Adda Bangladesh
+https://securityheaders.com/?q=https%3A%2F%2Faddabd.wasmer.app%2F&followRedirects=on 
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/81b422a7-60df-45c9-8454-3291904fc6d4" />
+
+https://www.ssllabs.com/ssltest/analyze.html?d=addabd.wasmer.app
+<img width="1366" height="768" alt="image" src="https://github.com/user-attachments/assets/ad616581-bd2d-4c84-ace6-55c64d5a75d3" />
+
 
 A Laravel social discussion app with a public Bangladesh-inspired landing page, account sign-in, community feed, and account security activity. The public site uses locally bundled, attributed photography and self-hosted map-library assets.
 
