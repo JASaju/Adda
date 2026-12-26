@@ -1,6 +1,7 @@
 @extends('layout')
 @section('title', $user->name)
 @section('body')
+@include('slideshow')
 <div class="person-id profile-head">@include('avatar', ['person' => $user, 'size' => 96])<div><h1>{{ $user->name }}</h1><p>{{ $user->bio }}</p></div></div>
 @if($user->showsDetailsTo(auth()->user()) && ($user->mobile || $user->address || $user->birth_date || $user->gender))
 <dl class="card details">
@@ -13,7 +14,7 @@
 @endif
 @if($friendship === 'self')
 <p><a href="/friends">{{ $friendCount }} {{ Str::plural('friend', $friendCount) }}</a></p>
-<p><a class="btn" href="/profile/edit">Edit profile</a></p>
+<p class="actions"><a class="btn" href="/profile/edit">Edit profile</a> <a class="btn" href="/headers">Header pictures</a></p>
 @else
 <div class="actions">
 @if($friendship === 'friends')<a class="btn" href="/chat/{{ $user->id }}">Send message</a>@endif

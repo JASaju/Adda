@@ -11,6 +11,25 @@ document.addEventListener('click', (event) => {
     });
 });
 
+// Header picture slideshow.
+document.querySelectorAll('[data-slides]').forEach((box) => {
+    const track = box.querySelector('.slides-track');
+    const count = track.children.length;
+    if (count < 2) return;
+    const go = (step) => {
+        const now = Math.round(track.scrollLeft / track.clientWidth);
+        track.scrollTo({ left: ((now + step + count) % count) * track.clientWidth, behavior: 'smooth' });
+    };
+    box.addEventListener('click', (event) => {
+        const button = event.target.closest('[data-slide]');
+        if (button) go(Number(button.dataset.slide));
+    });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setInterval(() => {
+        if (!box.matches(':hover, :focus-within') && !document.hidden) go(1);
+    }, 5000);
+});
+
 const navToggle = document.querySelector('.nav-toggle');
 const nav = document.querySelector('.site-nav');
 

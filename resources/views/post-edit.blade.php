@@ -14,7 +14,7 @@
 @if($post->kind === 'reel')
 <label>Replace video (optional)<input type="file" name="video" accept="video/mp4,video/webm"></label>
 @else
-<label>{{ $post->image ? 'Replace photo or PDF (optional)' : 'Add a photo or PDF (optional)' }}<input type="file" name="image" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+<label>{{ $post->image ? 'Replace the attachment (optional)' : 'Add a photo, PDF or video (optional)' }}<input type="file" name="image" accept="image/jpeg,image/png,image/webp,application/pdf{{ in_array($post->kind, ['post', 'story']) ? ',video/mp4,video/webm' : '' }}"></label>
 @if($post->image)<label class="check"><input type="checkbox" name="remove_image" value="1"> Remove the current attachment</label>@endif
 @endif
 <div class="actions"><button>Save changes</button><a href="/p/{{ $post->id }}">Cancel</a></div>

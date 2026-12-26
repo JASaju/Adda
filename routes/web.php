@@ -1,11 +1,13 @@
 <?php
 use App\Http\Controllers\{AuthController as A, SocialController as S, AccountController as C, ExtraController as E};
-use App\Http\Controllers\{CommentController as M, FriendController as F, NotificationController as N, ProfileController as P};
+use App\Http\Controllers\{CommentController as M, FriendController as F, NotificationController as N, ProfileController as P, HeaderController as H, MediaCheckController as MC};
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SiteTitleController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/robots.txt', [\App\Http\Controllers\SeoController::class, 'robots']);
+Route::get('/sitemap.xml', [\App\Http\Controllers\SeoController::class, 'sitemap']);
 
 Route::middleware('guest')->group(function () {
     Route::view('/login','auth')->name('login');
@@ -20,6 +22,7 @@ Route::middleware('guest')->group(function () {
 });
 // Attachments have their own limit, so a page full of photos does not use up the general one.
 Route::get('/posts/{post}/image',[S::class,'image'])->middleware(['auth','throttle:300,1,files']);
+Route::get('/headers/{header}/image',[H::class,'image'])->middleware(['auth','throttle:600,1,headers']);
 Route::get('/u/{user}/avatar',[P::class,'avatar'])->middleware(['auth','throttle:600,1,avatars']);
 
 Route::middleware(['auth','throttle:120,1,app'])->group(function () {
@@ -52,6 +55,14 @@ Route::middleware(['auth','throttle:120,1,app'])->group(function () {
     Route::delete('/posts/{post}',[S::class,'destroy']);
     Route::put('/comments/{comment}',[M::class,'update']);
     Route::delete('/comments/{comment}',[M::class,'destroy']);
+    Route::get('/headers',[H::class,'index']);
+    Route::get('/spaces/{space}/headers',[H::class,'index'])->whereNumber('space');
+    Route::post('/headers',[H::class,'store'])->middleware('throttle:20,1,header-edit');
+    Route::put('/headers/{header}',[H::class,'update'])->middleware('throttle:20,1,header-edit');
+    Route::post('/headers/{header}/move',[H::class,'move']);
+    Route::delete('/headers/{header}',[H::class,'destroy']);
+    Route::put('/spaces/{id}',[E::class,'rename'])->whereNumber('id');
+    Route::delete('/spaces/{id}',[E::class,'destroy'])->whereNumber('id');
     Route::get('/friends',[F::class,'index']);
     Route::post('/friends/{user}',[F::class,'store']);
     Route::delete('/friends/{user}',[F::class,'destroy']);
@@ -59,6 +70,7 @@ Route::middleware(['auth','throttle:120,1,app'])->group(function () {
 });
 
 Route::middleware(['auth', 'can:manage-site-titles'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/media', MC::class)->name('media');
     Route::get('/site-titles', [SiteTitleController::class, 'index'])->name('site-titles.index');
     Route::post('/site-titles', [SiteTitleController::class, 'update'])->name('site-titles.update');
 });

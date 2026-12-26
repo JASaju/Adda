@@ -167,3 +167,24 @@ img { max-width: 100%; }
 .details { display: grid; grid-template-columns: minmax(100px, max-content) 1fr; gap: 6px 18px; }
 .details dt { color: var(--muted); }
 .details dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Header slideshow, video and YouTube */
+.slides { position: relative; margin-bottom: 18px; overflow: hidden; border-radius: 12px; background: var(--green-light); }
+.slides-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.slides-track figure { position: relative; flex: 0 0 100%; margin: 0; scroll-snap-align: start; }
+.page-app .slides img { display: block; width: 100%; height: clamp(160px, 28vw, 300px); border-radius: 0; object-fit: cover; }
+.slides figcaption { position: absolute; right: 0; bottom: 0; left: 0; padding: 22px 16px 10px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.65)); font-weight: 600; overflow-wrap: anywhere; }
+.page-app .slides button { position: absolute; top: 50%; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgba(18,58,51,.7); font-size: 1.3rem; transform: translateY(-50%); }
+.slides-prev { left: 10px; }.slides-next { right: 10px; }
+.page-app .slide-row img { display: block; width: 100%; height: 130px; object-fit: cover; }
+.page-app .slide-row form { margin: 10px 0 0; }
+.slide-edit { display: grid; gap: 8px; }
+.owner-tools { margin-bottom: 10px; }
+.page-app .menu > div input { width: 100%; min-height: 36px; margin-bottom: 4px; }
+.page-app video { display: block; width: 100%; max-height: 520px; background: #000; }
+.youtube { display: block; width: 100%; aspect-ratio: 16 / 9; margin-bottom: 12px; border: 0; border-radius: 8px; background: #000; }
+.hint { flex-basis: 100%; color: var(--muted); }
+.slide-edit { grid-template-columns: minmax(0, 1fr); }
+.slide-edit label { min-width: 0; }
+.page-app .slide-edit input { width: 100%; min-width: 0; }
+.page-app video { margin-bottom: 12px; }

@@ -10,16 +10,20 @@
 </div></details>
 @endif
 </header>
-<p class="post-body">{{ $p->body }}</p>
+<p class="post-body">{{ \App\Support\Media::linkify($p->body) }}</p>
+@if($youtube = \App\Support\Media::youtubeId($p->body))
+<iframe class="youtube" src="https://www.youtube-nocookie.com/embed/{{ $youtube }}" title="YouTube video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+@endif
 @if($p->price !== null)<p><b>৳ {{ $p->price }}</b> <a href="/u/{{ $p->user_id }}">Contact seller</a></p>@endif
-@if($p->kind === 'reel' && $p->image)<video src="/posts/{{ $p->id }}/image?v={{ $p->updated_at?->timestamp }}" controls playsinline preload="metadata"></video>
+@if($p->image && ! \App\Support\Media::exists($p->image))<p class="muted">The attached file is missing on the server.</p>
+@elseif(\App\Support\Media::isVideo($p->image))<video src="/posts/{{ $p->id }}/image?v={{ $p->updated_at?->timestamp }}" controls playsinline preload="metadata"></video>
 @elseif(str_ends_with($p->image ?? '', '.pdf'))<p><a href="/posts/{{ $p->id }}/image">Download PDF</a></p>
 @elseif($p->image)<img src="/posts/{{ $p->id }}/image?v={{ $p->updated_at?->timestamp }}" alt="Photo shared by {{ $p->user->name }}">@endif
 <form method="post" action="/posts/{{ $p->id }}/like">@csrf<button @class(['secondary' => ! $p->liked])>{{ $p->liked ? 'Unlike' : 'Like' }} ({{ $p->likes_count }})</button></form>
 <div class="comments">
 @foreach($p->comments as $c)
 <div class="comment" id="c{{ $c->id }}">
-<p>@include('avatar', ['person' => $c->user, 'size' => 24]) <a href="/u/{{ $c->user_id }}"><b>{{ $c->user->name }}</b></a> {{ $c->body }}</p>
+<p>@include('avatar', ['person' => $c->user, 'size' => 24]) <a href="/u/{{ $c->user_id }}"><b>{{ $c->user->name }}</b></a> {{ \App\Support\Media::linkify($c->body) }}</p>
 <small>{{ $c->created_at?->diffForHumans() }}@if($c->updated_at?->gt($c->created_at)) · Edited @endif</small>
 @if($c->user_id === auth()->id())
 <details class="edit"><summary>Edit</summary>

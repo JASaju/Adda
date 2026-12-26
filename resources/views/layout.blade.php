@@ -1,13 +1,7 @@
 <!doctype html>
 <html lang="bn"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@yield('title', $siteTitles['site.name'] ?? 'Adda') | {{ $siteTitles['site.name'] ?? 'Adda' }}</title>
-<meta name="description" content="@yield('description','বাংলাদেশের গল্প, ছবি, বন্ধুত্ব আর প্রাণবন্ত কথোপকথনের জন্য আপনার নিজের আড্ডা।')">
-<meta name="robots" content="{{ auth()->check() ? 'noindex,nofollow' : 'index,follow' }}">
-<link rel="canonical" href="{{ url()->current() }}">
-<meta property="og:title" content="@yield('title', $siteTitles['site.name'] ?? 'Adda') | {{ $siteTitles['site.name'] ?? 'Adda' }}"><meta property="og:type" content="website">
-<meta property="og:description" content="@yield('description','বাংলাদেশের গল্প, ছবি, বন্ধুত্ব আর প্রাণবন্ত কথোপকথনের জন্য আপনার নিজের আড্ডা।')">
-<meta property="og:image" content="{{ asset('images/bangladesh/cox-bazar.jpg') }}">
+@include('seo')
 <meta name="theme-color" content="#123a33">
 <link rel="icon" href="{{ asset('favicon.ico') }}">
 <link rel="stylesheet" href="{{ asset('app.css') }}?v={{ filemtime(public_path('app.css')) }}">
